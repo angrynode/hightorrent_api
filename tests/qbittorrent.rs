@@ -93,3 +93,13 @@ async fn magnet_v1() -> Result<(), ApiError> {
 
     Ok(())
 }
+
+#[tokio::test]
+async fn version() -> Result<(), ApiError> {
+    let api = client().await;
+    let version = api.qbittorrent_version().await?;
+    assert!(
+        version.starts_with("v5.0") || version.starts_with("v5.1") || version.starts_with("v5.2")
+    );
+    Ok(())
+}
