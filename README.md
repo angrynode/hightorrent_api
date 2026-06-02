@@ -73,8 +73,7 @@ if let Some(torrent) = client.get(&target).await? {
 
 ## Adding a torrent
 
-// TODO: Add method needs to be in ApiAdd
-To upload a torrent/magnet to your backend, use the `add` method, which supports
+To upload a torrent/magnet to your backend, use the [`Api::add`] method, which supports
 both [`hightorrent::MagnetLink`] via [`api::AddBuilder::magnet`] and
 [`hightorrent::TorrentFile`] via [`api::AddBuilder::torrent`]:
 

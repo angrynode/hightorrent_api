@@ -169,20 +169,6 @@ impl QBittorrentClient {
         serde_json::from_slice(&full).context(DeserializationError)
     }
 
-    /// Adds a new torrent to the qBittorrent backend.
-    ///
-    /// This method generates a builder to adjust settings, on which you then
-    /// need to call the `send` method, like so:
-    ///
-    /// ```ignore
-    /// qbittorrent.add().magnet(magnet_link).send().await?;
-    /// ```
-    ///
-    /// Additional operation parameters are documented on the [`AddBuilder`] type.
-    pub fn add(&self) -> AddBuilder<'_, NoAddSource> {
-        AddBuilder::new(self)
-    }
-
     pub async fn list_target(&self, target: &MultiTarget) -> Result<TorrentList, Error> {
         match target {
             MultiTarget::All => Ok(self.list().await?),

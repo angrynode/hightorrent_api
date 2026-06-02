@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from memory and not from disk
 - `AddBuilder::magnet` and `AddBuilder::torrent` also expect parsed arguments
 
+### Changed
+
+- `QBittorrentClient::add` has been replaced with `Api::add` which has a default implementation
+  that will be used by other backends in the future; this does not break the existing API
+
 ## Version 0.2.2 (2026-05-28)
 
 ### Added

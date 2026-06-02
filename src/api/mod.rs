@@ -28,4 +28,21 @@ pub trait Api: Send + Sync + for<'a> ApiAdd<'a> {
     async fn remove_tracker(&self, hash: &SingleTarget, tracker: &str) -> Result<(), ApiError>;
 
     async fn get_files(&self, hash: &SingleTarget) -> Result<Vec<TorrentContent>, ApiError>;
+
+    /// Adds a new torrent to the client backend.
+    ///
+    /// This method generates a builder to adjust settings, on which you then
+    /// need to call the `send` method, like so:
+    ///
+    /// ```ignore
+    /// qbittorrent.add().magnet(magnet_link).send().await?;
+    /// ```
+    ///
+    /// Additional operation parameters are documented on the [`AddBuilder`] type.
+    fn add(&self) -> AddBuilder<'_, NoAddSource>
+    where
+        Self: Sized,
+    {
+        AddBuilder::new(self)
+    }
 }
