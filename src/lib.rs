@@ -25,13 +25,14 @@
 //! ```
 //! # Supported backends
 //!
-//! - [x] QBittorrent (v5.0.x, v5.1.x)
+//! - [x] QBittorrent (v5.0.x, v5.1.x, v5.2.x)
 //! - [ ] Transmission
 //!
 //! ## qBittorrent notes
 //!
 //! Only the following qBittorrent releases are supported and tested in CI:
 //!
+//! - v5.2.1 (25 May 2026)
 //! - v5.1.2 (2 July 2025)
 //! - v5.0.5 (13 April 2025)
 //!
