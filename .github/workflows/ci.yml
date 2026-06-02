@@ -24,8 +24,10 @@ jobs:
     strategy:
       matrix:
         version:
-          - qbt: 5.1.2
-            libtorrent: 2.0.11
+          - qbt: 5.2.1
+            libtorrent: 2.0.12
+          - qbt: 5.1.4
+            libtorrent: 2.0.12
           - qbt: 5.0.5
             libtorrent: 2.0.11
           # Broken because of field renaming in API since v5.0
