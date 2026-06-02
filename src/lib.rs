@@ -80,6 +80,31 @@
 //! # Ok(())
 //! # }
 //! ```
+//!
+//! # Adding a torrent
+//!
+//! // TODO: Add method needs to be in ApiAdd
+//! To upload a torrent/magnet to your backend, use the `add` method, which supports
+//! both [`hightorrent::MagnetLink`] via [`api::AddBuilder::magnet`] and
+//! [`hightorrent::TorrentFile`] via [`api::AddBuilder::torrent`]:
+//!
+//! ```no_run
+//! # use hightorrent_api::QBittorrentClient;
+//! use hightorrent::MagnetLink;
+//! use hightorrent_api::Api;
+//!
+//! # async fn run() -> Result<(), hightorrent_api::ApiError> {
+//! # let client = QBittorrentClient::login(
+//! #   "http://localhost:8080",
+//! #   "admin",
+//! #   "adminadmin",
+//! # ).await?;
+//!
+//! let magnet = MagnetLink::new("magnet:?xt=urn:btih:2c6e17017f6bb87125b2ba98c56a67f8ffe7e02c&dn=tails-amd64-5.6-img").unwrap();
+//! client.add().magnet(magnet).send().await?;
+//! # Ok(())
+//! # }
+//! ```
 
 #![allow(rustdoc::redundant_explicit_links)]
 

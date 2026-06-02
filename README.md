@@ -72,6 +72,22 @@ if let Some(torrent) = client.get(&target).await? {
 }
 ```
 
+## Adding a torrent
+
+// TODO: Add method needs to be in ApiAdd
+To upload a torrent/magnet to your backend, use the `add` method, which supports
+both [`hightorrent::MagnetLink`] via [`api::AddBuilder::magnet`] and
+[`hightorrent::TorrentFile`] via [`api::AddBuilder::torrent`]:
+
+```rust
+use hightorrent::MagnetLink;
+use hightorrent_api::Api;
+
+
+let magnet = MagnetLink::new("magnet:?xt=urn:btih:2c6e17017f6bb87125b2ba98c56a67f8ffe7e02c&dn=tails-amd64-5.6-img").unwrap();
+client.add().magnet(magnet).send().await?;
+```
+
 <!-- cargo-rdme end -->
 
 # License 

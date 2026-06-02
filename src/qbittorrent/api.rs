@@ -7,7 +7,6 @@ use reqwest::multipart::Part;
 use reqwest::{Client, ClientBuilder, Response, StatusCode, Url};
 use serde::de::DeserializeOwned;
 use snafu::ResultExt;
-use tokio::{fs::File, io::AsyncReadExt};
 
 use std::borrow::Borrow;
 
@@ -170,6 +169,16 @@ impl QBittorrentClient {
         serde_json::from_slice(&full).context(DeserializationError)
     }
 
+    /// Adds a new torrent to the qBittorrent backend.
+    ///
+    /// This method generates a builder to adjust settings, on which you then
+    /// need to call the `send` method, like so:
+    ///
+    /// ```ignore
+    /// qbittorrent.add().magnet(magnet_link).send().await?;
+    /// ```
+    ///
+    /// Additional operation parameters are documented on the [`AddBuilder`] type.
     pub fn add(&self) -> AddBuilder<'_, NoAddSource> {
         AddBuilder::new(self)
     }
@@ -361,90 +370,32 @@ impl Api for QBittorrentClient {
 #[async_trait]
 impl<'a> ApiAdd<'a> for QBittorrentClient {
     async fn api_add_send(&self, add: AddBuilder<'a, AddSource>) -> Result<(), ApiError> {
-        match add.source {
-            AddSource::MagnetStr(url) => {
-                let mut form = Form::new();
+        let mut form = Form::new();
 
-                if let Some(save_path) = add.save_path {
-                    form = form.text("savepath", save_path);
-                }
-
-                if let Some(paused) = add.paused {
-                    form = form.text("stopped", paused.to_string());
-                }
-
-                if let Some(tags) = add.tags {
-                    form = form.text("tags", tags.join(","));
-                }
-                form = form.text("urls", url);
-                let res = self
-                    ._post_multipart(self._endpoint("torrents/add"), form)
-                    .await?;
-                add_success(res).await
-            }
-            AddSource::MagnetFile(path) => {
-                let mut form = Form::new();
-
-                if let Some(save_path) = add.save_path {
-                    form = form.text("savepath", save_path);
-                }
-
-                if let Some(paused) = add.paused {
-                    form = form.text("stopped", paused.to_string());
-                }
-
-                if let Some(tags) = add.tags {
-                    form = form.text("tags", tags.join(","));
-                }
-                let content = std::fs::read_to_string(&path).context(FailedReadTorrentError {
-                    path: path.to_path_buf(),
-                })?;
-                form = form.text("urls", content);
-                let res = self
-                    ._post_multipart(self._endpoint("torrents/add"), form)
-                    .await?;
-                add_success(res).await
-            }
-            AddSource::TorrentFile(path) => {
-                // Form.file() is not supported in async reqwest::multipart::Form
-                // Snippet copied from https://github.com/seanmonstar/reqwest/issues/646
-                let file_name = path
-                    .file_name()
-                    .map(|val| val.to_string_lossy().to_string())
-                    .unwrap_or_default();
-                let mut file = File::open(&path).await.context(FailedReadTorrentError {
-                    path: path.to_path_buf(),
-                })?;
-                let mut file_bytes: Vec<u8> = Vec::new();
-                file.read_to_end(&mut file_bytes)
-                    .await
-                    .context(FailedReadTorrentError {
-                        path: path.to_path_buf(),
-                    })?;
-                //let reader = Body::wrap_stream(FramedRead::new(file, BytesCodec::new()));
-
-                let mut form = Form::new()
-                    //.part("torrents", Part::stream(reader).file_name(file_name));
-                    .part("torrents", Part::bytes(file_bytes).file_name(file_name));
-
-                if let Some(paused) = add.paused {
-                    form = form.text("stopped", paused.to_string());
-                }
-
-                if let Some(tags) = add.tags {
-                    form = form.text("tags", tags.join(","));
-                }
-
-                if let Some(save_path) = add.save_path {
-                    form = form.text("savepath", save_path);
-                }
-
-                let res = self
-                    ._post_multipart(self._endpoint("torrents/add"), form)
-                    .await?;
-                add_success(res).await
-            }
+        if let Some(save_path) = add.save_path {
+            form = form.text("savepath", save_path);
         }
+
+        if let Some(paused) = add.paused {
+            form = form.text("stopped", paused.to_string());
+        }
+
+        if let Some(tags) = add.tags {
+            form = form.text("tags", tags.join(","));
+        }
+
+        form = match add.source {
+            AddSource::Magnet(magnet) => form.text("urls", magnet.to_string()),
+            AddSource::Torrent(torrent) => form.part(
+                "torrents",
+                Part::bytes(torrent.to_vec()).file_name(format!("{}.torrent", torrent.id())),
+            ),
+        };
+
+        let res = self
+            ._post_multipart(self._endpoint("torrents/add"), form)
+            .await?;
+        add_success(res).await
     }
 }
 
