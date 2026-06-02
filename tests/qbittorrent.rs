@@ -1,4 +1,4 @@
-use hightorrent::SingleTarget;
+use hightorrent::{MagnetLink, SingleTarget};
 use hightorrent_api::{Api, ApiError, QBittorrentClient};
 use tokio::sync::OnceCell;
 
@@ -69,7 +69,11 @@ async fn magnet_v1() -> Result<(), ApiError> {
     assert!(entry.is_none());
 
     // Add torrent
-    api.add().magnet(V1_MAGNET).paused(true).send().await?;
+    api.add()
+        .magnet(MagnetLink::new(V1_MAGNET).unwrap())
+        .paused(true)
+        .send()
+        .await?;
 
     // Check torrent does exist now
     let list = api.list().await?;

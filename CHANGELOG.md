@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## UNRELEASED (YYYY-MM-DD)
 
+### Breaking changes
+
+- `AddSource` no longer has public constructor associated methods, construct the
+  enum variant directly
+- `AddSource` `MagnetStr`, `MagnetFile` and `TorrentFile` variants have been deprecated
+  in favor of `Magnet` and `Torrent` variants which expect a typed `hightorrent::MagnetLink`
+  and `hightorrent::TorrentFile` respectively, in order to reduce the chances to fail
+  parsing later in the backend ; this also enables to add an already-parsed torrent
+  from memory and not from disk
+- `AddBuilder::magnet` and `AddBuilder::torrent` also expect parsed arguments
+
 ## Version 0.2.2 (2026-05-28)
 
 ### Added

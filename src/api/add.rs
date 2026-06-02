@@ -1,37 +1,36 @@
+use hightorrent::{MagnetLink, TorrentFile};
+
 use std::boxed::Box;
-use std::path::{Path, PathBuf};
 
 use crate::api_error::*;
 
+/// `ApiAdd` is implemented by torrent API clients to add new torrents/magnets to the Bittorrent client.
+///
+/// It takes a single `AddBuilder` with an `AddSource`, and adds it to the torrent client, which is
+/// a fallible operation.
+///
+/// This is the trait that backends should implement, but for convenience, `AddBuilder::send` will
+/// perform the operation seamlessly:
+///
+/// ```ignore
+/// let res = api.add().magnet(magnet_link).send().await;
+/// ```
 #[async_trait]
-/// ApiAdd is implemented by torrent API clients to add new torrents/magnets to the Bittorrent client
 pub trait ApiAdd<'a>: Send + Sync {
     async fn api_add_send(&self, add: AddBuilder<'a, AddSource>) -> Result<(), ApiError>;
 }
 
+/// Dummy newtype used as `AddBuilder` generic type to prevent compilation
+/// when no source has been added (typed builder pattern).
 pub struct NoAddSource;
+
+/// A source for torrent data to add to the Bittorrent backend.
 pub enum AddSource {
-    MagnetStr(String),
-    MagnetFile(PathBuf),
-    TorrentFile(PathBuf),
-}
-
-impl AddSource {
-    pub fn magnet(s: &str) -> AddSource {
-        AddSource::MagnetStr(s.to_string())
-    }
-
-    pub fn magnet_file(p: &Path) -> AddSource {
-        AddSource::MagnetFile(p.to_path_buf())
-    }
-
-    pub fn torrent_file(p: &Path) -> AddSource {
-        AddSource::TorrentFile(p.to_path_buf())
-    }
+    Magnet(Box<MagnetLink>),
+    Torrent(Box<TorrentFile>),
 }
 
 pub struct AddBuilder<'a, T> {
-    //api: &'a Box<dyn ApiAdd<'a>>,
     api: &'a dyn ApiAdd<'a>,
     #[allow(dead_code)]
     pub source: T,
@@ -41,11 +40,8 @@ pub struct AddBuilder<'a, T> {
 }
 
 impl<'a> AddBuilder<'a, NoAddSource> {
-    //pub fn new(api: &'a dyn ApiAdd<'a>) -> Self {
-    // pub fn new(api: Box<&'a dyn ApiAdd<'a>>) -> Self {
     pub fn new(api: &'a dyn ApiAdd<'a>) -> Self {
         AddBuilder {
-            // api: Box::new(api),
             api,
             source: NoAddSource,
             save_path: None,
@@ -56,7 +52,7 @@ impl<'a> AddBuilder<'a, NoAddSource> {
 }
 
 impl<'a> AddBuilder<'a, NoAddSource> {
-    pub fn magnet(self, s: &'a str) -> AddBuilder<'a, AddSource> {
+    pub fn magnet(self, magnet: MagnetLink) -> AddBuilder<'a, AddSource> {
         let Self {
             api,
             save_path,
@@ -66,14 +62,14 @@ impl<'a> AddBuilder<'a, NoAddSource> {
         } = self;
         AddBuilder {
             api,
-            source: AddSource::magnet(s),
+            source: AddSource::Magnet(Box::new(magnet)),
             save_path,
             paused,
             tags,
         }
     }
 
-    pub fn magnet_file(self, s: &Path) -> AddBuilder<'a, AddSource> {
+    pub fn torrent(self, torrent: TorrentFile) -> AddBuilder<'a, AddSource> {
         let Self {
             api,
             save_path,
@@ -83,24 +79,7 @@ impl<'a> AddBuilder<'a, NoAddSource> {
         } = self;
         AddBuilder {
             api,
-            source: AddSource::magnet_file(s),
-            save_path,
-            paused,
-            tags,
-        }
-    }
-
-    pub fn torrent_file(self, s: &Path) -> AddBuilder<'a, AddSource> {
-        let Self {
-            api,
-            save_path,
-            paused,
-            tags,
-            ..
-        } = self;
-        AddBuilder {
-            api,
-            source: AddSource::torrent_file(s),
+            source: AddSource::Torrent(Box::new(torrent)),
             save_path,
             paused,
             tags,
