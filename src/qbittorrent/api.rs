@@ -381,10 +381,25 @@ impl<'a> ApiAdd<'a> for QBittorrentClient {
         let res = self
             ._post_multipart(self._endpoint("torrents/add"), form)
             .await?;
+        println!("{:?}", res);
         add_success(res).await
     }
 }
 
+/// TODO: change teh resul ttype?
+/// This method determines from the qBittorrent response
+/// whether a submitted magnet/torrent was successfully added.
+///
+/// [API docs](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-5.0)#add-new-torrent)
+/// only mention 200 (success) and 415 (bad torrent data) HTTP status codes, however
+/// from testing it appears 409 is raised when the torrent already exists and merging
+/// trackers is disabled (not sure if it's also raised when upgrading a magnet
+/// to a torrent).
+///
+/// This undocumented behavior can be found [here](https://github.com/qbittorrent/qBittorrent/blob/0e490598a5e7e52d2f8091615af596e7a86af380/src/webui/api/torrentscontroller.cpp#L1294) in code. This was not the case [on qBittorrent 5.0.x](https://github.com/qbittorrent/qBittorrent/blob/v5_0_x/src/webui/api/torrentscontroller.cpp#L805) or [5.1.x](https://github.com/qbittorrent/qBittorrent/blob/v5_1_x/src/webui/api/torrentscontroller.cpp#L905) which is still on Debian stable (trixie).
+///
+/// But it was already the case that bad torrent data returned 415 so it looks like it's safe
+/// to assume that `200 Fails.` is only when the torrent is a duplicate.
 async fn add_success(res: reqwest::Response) -> Result<(), Error> {
     if res.status().is_success() {
         if res
@@ -394,9 +409,11 @@ async fn add_success(res: reqwest::Response) -> Result<(), Error> {
             .context(HttpError)?
             .starts_with("Fail")
         {
+            // Ok(false)
             Err(Error::RejectedTorrent)
         } else {
             Ok(())
+            // Ok(true)
         }
     } else {
         Err(Error::RejectedTorrent)

@@ -17,6 +17,9 @@ use crate::api_error::*;
 /// ```
 #[async_trait]
 pub trait ApiAdd<'a>: Send + Sync {
+    /// TODO
+    /// Send the torrent addition request, returning true/false depending
+    /// on whether the torrent was actually added: false means it's a duplicate.
     async fn api_add_send(&self, add: AddBuilder<'a, AddSource>) -> Result<(), ApiError>;
 }
 
