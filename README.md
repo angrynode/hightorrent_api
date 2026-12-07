@@ -74,9 +74,9 @@ if let Some(torrent) = client.get(&target).await? {
 
 ## Adding a torrent
 
-To upload a torrent/magnet to your backend, use the [`Api::add`] method, which supports
-both [`hightorrent::MagnetLink`] via [`api::AddBuilder::magnet`] and
-[`hightorrent::TorrentFile`] via [`api::AddBuilder::torrent`]:
+To upload a torrent/magnet to your backend, use the [`Api::add`](https://docs.rs/hightorrent_api/latest/hightorrent_api/api/trait.Api.html#tymethod.add) method, which supports
+both [`hightorrent::MagnetLink`](https://docs.rs/hightorrent/latest/hightorrent/magnet/struct.MagnetLink.html) via [`api::AddBuilder::magnet`](https://docs.rs/hightorrent_api/latest/hightorrent_api/api/add/struct.AddBuilder.html#method.magnet) and
+[`hightorrent::TorrentFile`](https://docs.rs/hightorrent/latest/hightorrent/torrent_file/struct.TorrentFile.html) via [`api::AddBuilder::torrent`](https://docs.rs/hightorrent_api/latest/hightorrent_api/api/add/struct.AddBuilder.html#method.torrent):
 
 ```rust
 use hightorrent::MagnetLink;
