@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## UNRELEASED (YYYY-MM-DD)
 
+### Version 0.4.0 (2026-12-08)
+
+### Breaking changes
+
+- `hightorrent` dependency has been bumped to `v0.5.0`, see breaking changes in that
+  project's [CHANGELOG](https://github.com/angrynode/hightorrent/blob/v0.5.0/CHANGELOG.md)
+
 ## Version 0.3.0 (2026-06-02)
 
 ### Breaking changes
