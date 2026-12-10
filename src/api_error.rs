@@ -3,11 +3,11 @@ use std::boxed::Box;
 #[derive(Debug, Snafu)]
 #[snafu(context(suffix(Error)), visibility(pub))]
 pub enum ApiError {
-    #[snafu(display("Request to API backend failed:\n{source}"))]
+    #[snafu(display("Request to API backend failed"))]
     Http {
         source: Box<dyn std::error::Error + 'static + Send + Sync>,
     },
-    #[snafu(display("Failed to parse response from API backend:\n{source}"))]
+    #[snafu(display("Failed to parse response from API backend"))]
     Deserialization { source: serde_json::Error },
     #[snafu(display("Invalid login on API backend {host} with username {user}"))]
     InvalidLogin { host: String, user: String },
@@ -15,14 +15,14 @@ pub enum ApiError {
     RejectedTorrent,
     #[snafu(display("Torrent hash not found {hash}"))]
     MissingTorrent { hash: String },
-    #[snafu(display("Failed to read torrent file from path {}:\n{source}", path.display()))]
+    #[snafu(display("Failed to read torrent file from path {}", path.display()))]
     FailedReadTorrent {
         source: std::io::Error,
         path: std::path::PathBuf,
     },
-    #[snafu(display("Invalid infohash: {source}"))]
+    #[snafu(display("Invalid infohash"))]
     InfoHash { source: hightorrent::InfoHashError },
-    #[snafu(display("Failed to initialize the torrent API client:\n{source}"))]
+    #[snafu(display("Failed to initialize the torrent API client"))]
     ClientInit {
         source: Box<dyn std::error::Error + 'static + Send + Sync>,
     },

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## UNRELEASED (YYYY-MM-DD)
 
+### Changed
+
+- `ApiError` messages no longer include the error's source, to avoid text repetition in
+  downstream error messages
+
 ### Version 0.4.0 (2026-12-08)
 
 ### Breaking changes
